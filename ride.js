@@ -2,7 +2,7 @@
 (()=>{
 const {T,RGBELoader,RoundedBoxGeometry,mergeGeometries}=window.rideEngine;
 const $=id=>document.getElementById(id),V=(...args)=>new T.Vector3(...args),C=x=>new T.Color(x),{PI,sin,cos,pow,sqrt,min,max,abs,floor,ceil,round,exp,atan2}=Math,TAU=PI*2,rad=PI/180,lerp=(a,b,t)=>a+(b-a)*t,sat=(x,a=0,b=1)=>max(a,min(b,x)),mod=(x,k)=>((x%k)+k)%k,smooth=(a,b,x)=>{let t=sat((x-a)/(b-a));return t*t*(3-2*t)},ease=(a,b,s,dt)=>lerp(a,b,1-exp(-dt*s)),rng=k=>()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296},pick=(r,a)=>a[floor(r()*a.length)],pad=n=>('0'+n).slice(-2)
-const u=x=>({value:x}),state={t:0,dist:0,v:0,acc:0,fare:3.50,clock:11*3600+12*60,timeFactor:1,paused:false,weather:0,wet:0,rain:0,glassWet:0,cloud:.025,fog:.008,snow:0,cover:0,storm:0,wind:0,wipeCycle:0,day:1,night:0,gold:0,exposure:1,lights:0,walkTime:0,roadLoad:.4,footLoad:.35,stop:false,phase:0,shake:0,yaw:0,pitch:0},cfg={q:1,traffic:.4,crowd:.35,speed:1,stops:1,motion:.68,fov:65,sense:1,sound:.66,adaptive:true,scene:0},tariff={base:3.50,mile:2.80,minute:.55},S=state
+const u=x=>({value:x}),state={t:0,dist:0,v:0,acc:0,fare:3.50,clock:11*3600+12*60,timeFactor:1,paused:false,weather:8,wet:0,rain:0,glassWet:0,cloud:.025,fog:.008,snow:0,cover:0,storm:0,wind:0,wipeCycle:0,day:1,night:0,gold:0,exposure:1,lights:0,walkTime:0,roadLoad:.4,footLoad:.35,stop:false,phase:0,shake:0,yaw:0,pitch:0},cfg={q:1,traffic:.4,crowd:.35,speed:1,stops:1,motion:.68,fov:65,sense:1,sound:.66,adaptive:true,scene:0},tariff={base:3.50,mile:2.80,minute:.55},S=state
 const EL=$('view'),canvas=document.createElement('canvas')
 EL.append(canvas)
 const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance',alpha:false,depth:true})
