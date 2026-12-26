@@ -3730,10 +3730,21 @@ function prepareControls(){
  button('weather','Change weather','Weather',()=>setMenu('weather'))
  document.querySelector('nav').append(document.createElement('i'))
  button('music','Music player (P)',null,()=>showHandheld(!showPlayer));bindMusic()
-}
-function bind(){
  button('sound','City sounds (M)',null,toggleSound)
  $('btnsound').innerHTML=icon('silent')
+ toggleSound()
+ if(audioOn&&ac.state==='suspended'){
+  const unlock=new AbortController()
+  const resume=e=>{
+   if(!e.isTrusted||!audioOn||ac.state!=='suspended')return
+   ac.resume().catch(()=>{})
+  }
+  ac.addEventListener('statechange',()=>{if(ac.state==='running')unlock.abort()},{signal:unlock.signal})
+  for(const event of ['pointerdown','touchend','click','keydown'])
+   window.addEventListener(event,resume,{capture:true,signal:unlock.signal})
+ }
+}
+function bind(){
  button('center','Recenter (R)',null,()=>rotateTo(0))
  button('settings','Ride settings',null,()=>setMenu('settings'))
  button('full','Fullscreen (F)',null,expand)
@@ -3853,7 +3864,7 @@ function clickFX(hz,d=.075,amp=.07,out=mix){
  o.o.frequency.exponentialRampToValueAtTime(hz*.43,t+d);o.a.gain.exponentialRampToValueAtTime(.0001,t+d);o.o.stop(t+d+.02)
  o.o.onended=()=>{o.a.disconnect();o.o.disconnect()}
 }
-async function toggleSound(){
+function toggleSound(){
  if(!ac){
  try{
  ac=new AudioContext()
@@ -3869,7 +3880,7 @@ async function toggleSound(){
  engineClip().then(buf=>ac.decodeAudioData(buf)).then(b=>{let s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(gainNode(mix,9.6));s.start()}).catch(()=>{})
  }catch{say('Audio needs an open Chrome tab.');return}}
  audioOn=!audioOn
- if(audioOn)await ac.resume()
+ if(audioOn)ac.resume().catch(()=>{})
  mix.gain.setTargetAtTime(audioOn?cfg.sound:0,ac.currentTime,.105)
  $('btnsound').innerHTML=icon(audioOn?'sound':'silent');$('btnsound').setAttribute('aria-pressed',audioOn)
 }
